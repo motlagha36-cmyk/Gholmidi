@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="fa">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>قول میدی؟</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-1:#221029;
+    --bg-2:#2f1638;
+    --card:#3a1f47;
+    --card-edge:#4c2a5c;
+    --gold:#e8a33d;
+    --pink:#f2789f;
+    --text:#f7efe7;
+    --muted:#c7b3d1;
+    --shadow: 0 20px 60px rgba(10,4,16,0.55);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;height:100%;}
+  body{
+    font-family:'Vazirmatn', sans-serif;
+    color:var(--text);
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:
+      radial-gradient(circle at 15% 15%, rgba(242,120,159,0.20), transparent 45%),
+      radial-gradient(circle at 85% 80%, rgba(232,163,61,0.18), transparent 50%),
+      linear-gradient(160deg, var(--bg-1), var(--bg-2));
+    padding:24px;
+    overflow-x:hidden;
+    position:relative;
+  }
+  .petal{
+    position:fixed;
+    border-radius:50%;
+    filter:blur(1px);
+    opacity:0.35;
+    pointer-events:none;
+    animation: float 14s ease-in-out infinite;
+  }
+  @media (prefers-reduced-motion: reduce){
+    .petal{animation:none;}
+    *{transition:none !important; animation-duration:0.01ms !important;}
+  }
+  @keyframes float{
+    0%,100%{transform:translateY(0) translateX(0);}
+    50%{transform:translateY(-26px) translateX(14px);}
+  }
+  .card{
+    width:100%;
+    max-width:440px;
+    background:linear-gradient(180deg, var(--card), #331c3f);
+    border:1px solid var(--card-edge);
+    border-radius:26px;
+    padding:34px 26px 28px;
+    box-shadow:var(--shadow);
+    position:relative;
+    overflow:hidden;
+  }
+  .progress{
+    display:flex;
+    gap:7px;
+    justify-content:center;
+    margin-bottom:22px;
+    min-height:8px;
+  }
+  .dot{
+    width:8px;height:8px;border-radius:50%;
+    background:rgba(247,239,231,0.18);
+    transition:background .3s, transform .3s;
+  }
+  .dot.done{background:var(--gold);}
+  .dot.active{background:var(--pink); transform:scale(1.35);}
+  .eyebrow{
+    font-size:13px;
+    color:var(--gold);
+    letter-spacing:.3px;
+    margin:0 0 6px;
+    text-align:center;
+  }
+  h1.headline{
+    font-family:'Lalezar', 'Vazirmatn', sans-serif;
+    font-weight:400;
+    font-size:34px;
+    line-height:1.35;
+    text-align:center;
+    margin:0 0 10px;
+  }
+  .sub{
+    text-align:center;
+    color:var(--muted);
+    font-size:14.5px;
+    margin:0 0 26px;
+    min-height:20px;
+  }
+  .slide{display:none;}
+  .slide.active{display:block; animation: rise .45s ease;}
+  @keyframes rise{
+    from{opacity:0; transform:translateY(14px);}
+    to{opacity:1; transform:translateY(0);}
+  }
+
+  /* forgive slide */
+  #forgiveStage{
+    position:relative;
+    display:flex;
+    gap:16px;
+    justify-content:center;
+    align-items:center;
+    height:150px;
+  }
+  .btn{
+    font-family:'Vazirmatn', sans-serif;
+    font-size:16px;
+    font-weight:600;
+    border:none;
+    border-radius:16px;
+    padding:14px 26px;
+    cursor:pointer;
+    white-space:nowrap;
+  }
+  .btn-yes{
+    background:linear-gradient(135deg, var(--gold), #f0b65c);
+    color:#2a1508;
+    box-shadow:0 10px 24px rgba(232,163,61,0.35);
+    transition:transform .15s;
+  }
+  .btn-yes:hover{transform:translateY(-2px) scale(1.03);}
+  .btn-no{
+    background:rgba(247,239,231,0.08);
+    color:var(--text);
+    border:1px solid rgba(247,239,231,0.25);
+    z-index:5;
+    transition:left .18s ease, top .18s ease;
+  }
+  #teaseText{
+    text-align:center;
+    color:var(--pink);
+    font-size:13.5px;
+    margin-top:14px;
+    min-height:18px;
+  }
+
+  /* option grids */
+  .grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+  }
+  .opt{
+    background:rgba(247,239,231,0.05);
+    border:1px solid rgba(247,239,231,0.14);
+    border-radius:16px;
+    padding:16px 10px;
+    text-align:center;
+    cursor:pointer;
+    color:var(--text);
+    font-family:inherit;
+    font-size:14.5px;
+    transition:border-color .15s, transform .15s, background .15s;
+  }
+  .opt .ic{font-size:26px; display:block; margin-bottom:6px;}
+  .opt:hover{border-color:var(--gold); transform:translateY(-2px);}
+  .opt.selected{border-color:var(--pink); background:rgba(242,120,159,0.14);}
+
+  /* day grid */
+  .daywrap{max-height:280px; overflow-y:auto; padding-left:4px; margin-bottom:6px;}
+  .daygrid{
+    display:grid;
+    grid-template-columns:repeat(6, 1fr);
+    gap:8px;
+  }
+  .day{
+    aspect-ratio:1;
+    display:flex; align-items:center; justify-content:center;
+    background:rgba(247,239,231,0.05);
+    border:1px solid rgba(247,239,231,0.14);
+    border-radius:10px;
+    cursor:pointer;
+    font-size:14px;
+    color:var(--text);
+  }
+  .day:hover{border-color:var(--gold);}
+  .day.selected{background:var(--pink); border-color:var(--pink); color:#2a1017; font-weight:700;}
+
+  /* time */
+  .chips{display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-bottom:18px;}
+  .chip{
+    padding:9px 14px; border-radius:999px;
+    background:rgba(247,239,231,0.06);
+    border:1px solid rgba(247,239,231,0.16);
+    font-size:13.5px; cursor:pointer; color:var(--text);
+  }
+  .chip.selected{background:var(--gold); color:#2a1508; border-color:var(--gold); font-weight:700;}
+  input[type="time"]{
+    display:block; width:100%;
+    background:rgba(247,239,231,0.06);
+    border:1px solid rgba(247,239,231,0.2);
+    border-radius:12px;
+    padding:12px;
+    color:var(--text);
+    font-family:inherit;
+    font-size:15px;
+    text-align:center;
+  }
+  input[type="time"]::-webkit-calendar-picker-indicator{filter:invert(1);}
+
+  .actions{display:flex; gap:10px; margin-top:22px;}
+  .btn-primary{
+    flex:1;
+    background:linear-gradient(135deg, var(--pink), #f591b1);
+    color:#320016;
+    box-shadow:0 10px 22px rgba(242,120,159,0.3);
+  }
+  .btn-primary:disabled{opacity:.4; cursor:not-allowed; box-shadow:none;}
+  .btn-back{
+    background:transparent;
+    color:var(--muted);
+    border:1px solid rgba(247,239,231,0.16);
+  }
+
+  /* summary */
+  .summary-list{list-style:none; margin:0 0 20px; padding:0; display:flex; flex-direction:column; gap:10px;}
+  .summary-list li{
+    background:rgba(247,239,231,0.05);
+    border:1px solid rgba(247,239,231,0.12);
+    border-radius:14px;
+    padding:12px 14px;
+    display:flex; justify-content:space-between; gap:10px; font-size:14.5px;
+  }
+  .summary-list b{color:var(--gold); font-weight:600;}
+
+  .done-screen{text-align:center; padding:10px 0;}
+  .done-screen .big{font-family:'Lalezar'; font-size:32px; margin-bottom:8px;}
+
+  footer{
+    text-align:center; margin-top:18px;
+  }
+  .admin-link{
+    background:none; border:none; color:rgba(247,239,231,0.28);
+    font-size:12px; cursor:pointer; font-family:inherit;
+  }
+
+  .overlay{
+    position:fixed; inset:0; background:rgba(10,4,16,0.7);
+    display:none; align-items:center; justify-content:center; padding:20px; z-index:50;
+  }
+  .overlay.active{display:flex;}
+  .panel{
+    background:var(--bg-2); border:1px solid var(--card-edge); border-radius:20px;
+    max-width:460px; width:100%; max-height:80vh; overflow-y:auto; padding:22px;
+  }
+  .panel h2{font-family:'Lalezar'; font-weight:400; margin-top:0;}
+  .resp-item{
+    border-bottom:1px solid rgba(247,239,231,0.1);
+    padding:10px 0; font-size:13.5px; color:var(--muted);
+  }
+  .resp-item b{color:var(--text);}
+  .close-btn{
+    display:block; margin:16px auto 0; background:rgba(247,239,231,0.08);
+    border:1px solid rgba(247,239,231,0.2); color:var(--text);
+    padding:9px 18px; border-radius:10px; cursor:pointer; font-family:inherit;
+  }
+</style>
+</head>
+<body>
+
+<div class="card">
+
+  <div class="progress" id="progress"></div>
+
+  <!-- Slide 0: forgive -->
+  <section class="slide active" data-slide="0">
+    <p class="eyebrow">یه سوال مهم...</p>
+    <h1 class="headline" style="font-size:28px;">قول میدی بعد کنکورت بیای مختو بزنم؟!</h1>
+    <p class="sub">فقط بگو آره دیگه 😌</p>
+    <div id="forgiveStage">
+      <button class="btn btn-yes" id="yesBtn">آره ❤️</button>
+      <button class="btn btn-no" id="noBtn">نه</button>
+    </div>
+    <p id="teaseText"></p>
+  </section>
+
+  <!-- Slide 1: place -->
+  <section class="slide" data-slide="1">
+    <p class="eyebrow">قدم ۱ از ۲</p>
+    <h1 class="headline" style="font-size:28px;">کجا بریم؟</h1>
+    <p class="sub">هرجا بگی، همونجا 🙂</p>
+    <div class="grid" id="placeGrid"></div>
+  </section>
+
+  <!-- Slide 2: sub-option -->
+  <section class="slide" data-slide="2">
+    <p class="eyebrow">قدم ۲ از ۲</p>
+    <h1 class="headline" style="font-size:26px;" id="subHeadline"></h1>
+    <p class="sub"></p>
+    <div class="grid" id="subGrid"></div>
+    <div class="actions">
+      <button class="btn btn-back" data-back="1">بازگشت</button>
+    </div>
+  </section>
+
+  <!-- Slide 5: summary -->
+  <section class="slide" data-slide="3">
+    <div id="summaryWrap">
+      <p class="eyebrow">همه چی آماده‌ست</p>
+      <h1 class="headline" style="font-size:28px;">این شد برنامه‌مون 🎉</h1>
+      <ul class="summary-list" id="summaryList"></ul>
+      <div class="actions">
+        <button class="btn btn-back" data-back="1">ویرایش</button>
+        <button class="btn btn-primary" id="saveBtn">ثبت کن</button>
+      </div>
+    </div>
+    <div class="done-screen" id="doneScreen" style="display:none;">
+      <div class="big">ذخیره شد 😍</div>
+      <p class="sub">منتظرتم، جای خوبی می‌بریمت</p>
+    </div>
+  </section>
+
+</div>
+
+<script>
+// ---------- decorative floating petals ----------
+const colors = ['#f2789f','#e8a33d'];
+for(let i=0;i<7;i++){
+  const p = document.createElement('div');
+  p.className = 'petal';
+  const size = 40 + Math.random()*80;
+  p.style.width = size+'px';
+  p.style.height = size+'px';
+  p.style.left = Math.random()*100+'vw';
+  p.style.top = Math.random()*100+'vh';
+  p.style.background = colors[i%2];
+  p.style.animationDelay = (Math.random()*6)+'s';
+  p.style.animationDuration = (10+Math.random()*8)+'s';
+  document.body.appendChild(p);
+}
+
+// ---------- back-button trap (locked until final submit) ----------
+let answered = false;
+function trapBack(){
+  history.pushState({ trap: true }, '', location.href);
+}
+trapBack();
+window.addEventListener('popstate', function(){
+  if(!answered){
+    trapBack();
+  }
+});
+
+// ---------- state ----------
+const state = { place:null, placeLabel:null, sub:null, day:null, time:null };
+
+const placeData = [
+  {id:'cafe', label:'کافه', icon:'☕'},
+  {id:'restaurant', label:'رستوران', icon:'🍽️'},
+  {id:'cinema', label:'سینما', icon:'🎬'},
+  {id:'nature', label:'طبیعت و پارک', icon:'🌿'},
+  {id:'home', label:'دورهمی خونگی', icon:'🏡'},
+];
+
+const subData = {
+  cafe: {title:'کافه‌مون چه‌جوری باشه؟', options:['کافه سنتی و آرام','کافه مدرن با دسر خاص','کافه‌ی رو باز و درختی','کافه‌ای با موزیک زنده']},
+  restaurant: {title:'چی میل داریم؟', options:['غذای ایرانی','غذای فرنگی','غذای دریایی','فست‌فود خودمونی']},
+  cinema: {title:'چه ژانری ببینیم؟', options:['کمدی','عاشقانه','اکشن و هیجانی','ترسناک (اگه جرأت داری)']},
+  nature: {title:'کجای طبیعت بریم؟', options:['پارک نزدیک خونه','پیک‌نیک کنار دریاچه','کوهنوردی سبک','پشت‌بوم و چای زیر آسمون']},
+  home: {title:'برنامه خونگی‌مون چیه؟', options:['فیلم و پیتزا','بازی رومیزی و کلی خنده','آشپزی مشترک','فقط چای و حرف زدن']}
+};
+
+const persianDigits = ['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'];
+function toFa(n){ return String(n).split('').map(d=>persianDigits[d]||d).join(''); }
+
+// ---------- slide navigation ----------
+const slides = document.querySelectorAll('.slide');
+function showSlide(n){
+  slides.forEach(s => s.classList.toggle('active', s.dataset.slide === String(n)));
+  renderProgress(n);
+}
+function renderProgress(n){
+  const progress = document.getElementById('progress');
+  if(n === 0){ progress.innerHTML = ''; return; }
+  progress.innerHTML = '';
+  for(let i=1;i<=3;i++){
+    const d = document.createElement('div');
+    d.className = 'dot' + (i < n ? ' done' : '') + (i === n ? ' active' : '');
+    progress.appendChild(d);
+  }
+}
+document.querySelectorAll('[data-back]').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    const cur = Number(btn.closest('.slide').dataset.slide);
+    showSlide(cur-1);
+  });
+});
+
+// ---------- slide 0: forgive ----------
+const teaseLines = [
+  'اینجوری فرار نکن 😄',
+  'نچ، جا نداری بری',
+  'بازم که نه رو نشونه گرفتی؟',
+  'تسلیم شو دیگه 😌',
+  'فقط بله رو بزن، راحت شو',
+  'خب باشه، هرچقدر دوست داری تلاش کن 😏'
+];
+let attempts = 0;
+const forgiveStage = document.getElementById('forgiveStage');
+const noBtn = document.getElementById('noBtn');
+const teaseText = document.getElementById('teaseText');
+
+function dodge(e){
+  e.preventDefault();
+  attempts++;
+  const stageRect = forgiveStage.getBoundingClientRect();
+  const btnRect = noBtn.getBoundingClientRect();
+  const maxX = Math.max(stageRect.width - btnRect.width - 6, 10);
+  const maxY = Math.max(stageRect.height - btnRect.height - 6, 10);
+  const x = Math.random() * maxX;
+  const y = Math.random() * maxY;
+  noBtn.style.position = 'absolute';
+  noBtn.style.left = x + 'px';
+  noBtn.style.top = y + 'px';
+  teaseText.textContent = teaseLines[Math.min(attempts-1, teaseLines.length-1)];
+}
+noBtn.addEventListener('pointerenter', dodge);
+noBtn.addEventListener('touchstart', dodge, {passive:false});
+noBtn.addEventListener('click', dodge);
+
+document.getElementById('yesBtn').addEventListener('click', ()=> showSlide(1));
+
+// ---------- slide 1: place ----------
+const placeGrid = document.getElementById('placeGrid');
+placeData.forEach(p=>{
+  const el = document.createElement('button');
+  el.className = 'opt';
+  el.innerHTML = `<span class="ic">${p.icon}</span>${p.label}`;
+  el.addEventListener('click', ()=>{
+    state.place = p.id;
+    state.placeLabel = p.label;
+    buildSubSlide(p.id);
+    showSlide(2);
+  });
+  placeGrid.appendChild(el);
+});
+
+// ---------- slide 2: sub option ----------
+function buildSubSlide(placeId){
+  const data = subData[placeId];
+  document.getElementById('subHeadline').textContent = data.title;
+  const subGrid = document.getElementById('subGrid');
+  subGrid.innerHTML = '';
+  data.options.forEach(opt=>{
+    const el = document.createElement('button');
+    el.className = 'opt';
+    el.textContent = opt;
+    el.addEventListener('click', ()=>{
+      state.sub = opt;
+      buildSummary();
+      showSlide(3);
+    });
+    subGrid.appendChild(el);
+  });
+}
+
+// ---------- slide 5: summary + save ----------
+function faTime(t){
+  if(!t) return '';
+  const [h,m] = t.split(':');
+  return toFa(h) + ':' + toFa(m);
+}
+function buildSummary(){
+  const list = document.getElementById('summaryList');
+  list.innerHTML = `
+    <li><span>مکان</span><b>${state.placeLabel}</b></li>
+    <li><span>جزئیات</span><b>${state.sub}</b></li>
+  `;
+}
+
+const FORMSPREE_ENDPOINT = 'https://formspree.io/f/xgawynpk';
+
+document.getElementById('saveBtn').addEventListener('click', async ()=>{
+  const saveBtn = document.getElementById('saveBtn');
+  const record = {
+    'مکان': state.placeLabel,
+    'جزئیات': state.sub,
+    'زمان ثبت': new Date().toLocaleString('fa-IR')
+  };
+  saveBtn.disabled = true;
+  saveBtn.textContent = 'در حال ثبت...';
+  try{
+    const res = await fetch(FORMSPREE_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify(record)
+    });
+    if(!res.ok) throw new Error('bad response');
+    answered = true;
+    document.getElementById('summaryWrap').style.display = 'none';
+    document.getElementById('doneScreen').style.display = 'block';
+  }catch(err){
+    saveBtn.disabled = false;
+    saveBtn.textContent = 'ثبت کن';
+    alert('یه مشکلی پیش اومد و ثبت نشد، دوباره امتحان کن 🙏');
+  }
+});
+</script>
+</body>
+</html>
